@@ -523,11 +523,23 @@ namespace Eto.GtkSharp
 			// Try to use the base key without modifiers already being applied.
 			// For example: Shift+Semicolon would then actually report that in the key event, instead of Shift+None (technically 'colon', but that isn't mapped)
 			Gdk.Keymap.Default.GetEntriesForKeycode(args.HardwareKeycode, out _, out uint[] keyvals);
-			if (keyvals.Length != 0)
-				key = ((Gdk.Key)keyvals[0]).ToEto() | args.State.ToEtoKey();
-			else
-				key = args.Key.ToEto() | args.State.ToEtoKey();
 
+			// However this does not work properly for numpad keys, so avoid doing this for them
+			if (keyvals.Length != 0 && args.Key is not (
+			       Gdk.Key.KP_0 or Gdk.Key.KP_1 or Gdk.Key.KP_2 or Gdk.Key.KP_3 or Gdk.Key.KP_4
+			    or Gdk.Key.KP_5 or Gdk.Key.KP_6 or Gdk.Key.KP_7 or Gdk.Key.KP_8 or Gdk.Key.KP_9
+			    or Gdk.Key.KP_Decimal or Gdk.Key.KP_Insert or Gdk.Key.KP_Delete or Gdk.Key.KP_Enter 
+			    or Gdk.Key.KP_Add or Gdk.Key.KP_Subtract or Gdk.Key.KP_Multiply or Gdk.Key.KP_Divide
+			    or Gdk.Key.KP_Up or Gdk.Key.KP_Down or Gdk.Key.KP_Left or Gdk.Key.KP_Right 
+			    or Gdk.Key.KP_Home or Gdk.Key.KP_End or Gdk.Key.KP_Page_Up or Gdk.Key.KP_Page_Down)) 
+			{
+				key = ((Gdk.Key)keyvals[0]).ToEto() | args.State.ToEtoKey();
+			}
+			else
+			{
+				key = args.Key.ToEto() | args.State.ToEtoKey();
+			}
+				
 			KeyEventType keyEventType = args.Type == Gdk.EventType.KeyRelease ? KeyEventType.KeyUp : KeyEventType.KeyDown;
 
 			if (key != Keys.None)
